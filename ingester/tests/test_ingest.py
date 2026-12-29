@@ -203,6 +203,13 @@ def test_corrupt_state_starts_clean_instead_of_crashing(tmp_path):
     assert Checkpoint(state).status("k") is None
 
 
+def test_state_that_is_valid_json_but_not_an_object_starts_clean(tmp_path):
+    for payload in ("[1, 2, 3]", "null", '"text"'):
+        state = tmp_path / "state.json"
+        state.write_text(payload)
+        assert Checkpoint(state).status("k") is None
+
+
 # ------------------------------------------------------------ extraction ----
 
 
