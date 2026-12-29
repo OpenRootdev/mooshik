@@ -52,6 +52,9 @@ class Checkpoint:
             # A corrupt state file must not wedge the pipeline forever: start
             # over rather than crash every run.
             return
+        if not isinstance(raw, dict):
+            # A syntactically valid but non-object state file is as unusable as a corrupt one.
+            return
         done = raw.get("done", {})
         if isinstance(done, dict):
             self._done = {str(k): str(v) for k, v in done.items()}
