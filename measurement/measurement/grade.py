@@ -125,6 +125,8 @@ def grade_interactive(
             answer = answer_raw.strip().lower()
             if answer == "q":
                 return done
+            if answer == "s":
+                break
             if answer in KEYMAP:
                 grades[item.node_id] = KEYMAP[answer]
                 done += 1
