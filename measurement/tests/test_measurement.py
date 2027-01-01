@@ -296,6 +296,17 @@ class TestInteractiveGradingInterruptions:
         assert done == 0
         assert stream.reads == 1, "one prompt seen, then EOF must quit"
 
+    def test_skip_advances_without_grading(self):
+        items, _ = run_sampling(graph_conn(), "s", 3, 0, 0, seed=24)
+        stream = _ScriptedInput(["s", "c"])
+        grades: dict[str, str] = {}
+        done = grade_interactive(items, grades, infile=stream, outfile=io.StringIO())
+        assert done == 1
+        assert items[0].node_id not in grades, "a skipped item stays ungraded"
+        assert grades[items[1].node_id] == "correct"
+        # one read for the skipped item, one for the graded item, one for the EOF on the third
+        assert stream.reads == 3, "skip must advance instead of re-prompting the same item"
+
     def test_eof_via_cli_still_persists_grades(self, tmp_path, monkeypatch):
         items, _ = run_sampling(graph_conn(), "s", 3, 0, 0, seed=21)
         sample = tmp_path / "sample.jsonl"
